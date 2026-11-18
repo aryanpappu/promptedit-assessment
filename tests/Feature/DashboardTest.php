@@ -18,10 +18,12 @@ class DashboardTest extends TestCase
 
     public function test_authenticated_users_can_visit_the_dashboard()
     {
+        \Illuminate\Support\Facades\Http::fake(['*/pricing' => ['rates' => [], 'tokens' => []]]);
         $user = User::factory()->create();
         $this->actingAs($user);
 
         $response = $this->get('/generations');
         $response->assertOk();
+        $response->assertInertia(fn ($page) => $page->component('Generations')->where('balance', '$0.00'));
     }
 }
