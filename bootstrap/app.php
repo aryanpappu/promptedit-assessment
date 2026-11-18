@@ -24,6 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        // In production a Cloudflare Tunnel runs on the same host and forwards over localhost.
+        // Trust only that hop, so a direct request can't fake the client IP or scheme.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
