@@ -17,9 +17,16 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
+        // Local development only. The factory password is "password".
+        $user = User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'is_admin' => true,
+        ]);
+        $user->creditTransactions()->create([
+            'type' => 'grant',
+            'amount_nano' => 1_000_000_000,
+            'description' => 'Welcome credit',
         ]);
     }
 }
