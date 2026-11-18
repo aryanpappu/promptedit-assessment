@@ -2,7 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Support\Money;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +29,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        Gate::define('admin', fn (User $user): bool => $user->is_admin);
+
+        // Every new account starts with $1.00 of demo credit.
+        Event::listen(Registered::class, function (Registered $event): void {
+            $event->user->creditTransactions()->create([
+                'type' => 'grant',
+                'amount_nano' => Money::NANO_PER_USD,
+                'description' => 'Welcome credit',
+            ]);
+        });
     }
 
     /**
